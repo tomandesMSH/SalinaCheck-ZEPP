@@ -1,96 +1,99 @@
 # SalinaCheck
 
-A Zepp OS mini-app for public transport in **Brno and South Moravia (IDS JMK)**: departure
-boards for your favourite stops and the next connections for your favourite routes, on your watch.
+Mini-aplikace pro Zepp OS pro MHD v **Brně a Jihomoravském kraji (IDS JMK)**: odjezdové tabule
+oblíbených zastávek a nejbližší spoje oblíbených tras přímo na hodinkách.
 
-The app's screens (watch and phone settings) are in Czech. Interactive demo:
-<https://tomandes.eu/SalinaCheck-ZEPP/> (source in `docs/index.html`).
+Aplikace (hodinky i nastavení v telefonu) je česky. Interaktivní ukázka:
+<https://tomandes.eu/SalinaCheck-ZEPP/> (zdroj v `docs/index.html`).
 
 ```
-app.js              App entry (zml BaseApp)
-page/index.js       Home: favourite stops and routes (cached on the watch, works offline)
-page/stop.js        Departure board: line, direction, minutes, scheduled time, platform, delay
-page/route.js       Next 3 connections: leave → arrive, duration, transfers, lines
-utils/ui.js         Shared layout for round + square screens, badges, pull-to-refresh
-app-side/index.js   Side Service (in the Zepp phone app): all fetching and parsing
-setting/index.js    Settings App (in the Zepp phone app): stop search, favourites, server
-app.json            Manifest: round ("r") and square ("s") screens, API 3.0+
+app.js              Vstupní bod aplikace (zml BaseApp)
+page/index.js       Domů: oblíbené zastávky a trasy (uložené v hodinkách, fungují i offline)
+page/stop.js        Odjezdy: linka, směr, minuty, čas podle jízdního řádu, nástupiště, zpoždění
+page/route.js       3 nejbližší spoje: odjezd > příjezd, délka cesty, přestupy, linky
+utils/ui.js         Společný layout pro kulaté i čtvercové displeje, badge linek, stažení dolů
+app-side/index.js   Side Service (v aplikaci Zepp v telefonu): veškeré stahování a zpracování dat
+setting/index.js    Settings App (v aplikaci Zepp v telefonu): hledání zastávek, oblíbené, server
+app.json            Manifest: kulaté („r“) a čtvercové („s“) displeje, API 3.0+
 ```
 
-## Data source
+## Zdroj dat
 
-[Transitous](https://transitous.org) is a free, community-run route planner (MOTIS 2). It already
-loads the IDS JMK timetables (from KORDIS JMK / DPMB), Czech trains and other regional feeds, so
-one API gives both departure boards and real journey planning with transfers. **No API key is
-needed.**
+[Transitous](https://transitous.org) je bezplatný komunitní vyhledávač spojení (MOTIS 2).
+Obsahuje jízdní řády IDS JMK (od KORDIS JMK / DPMB), české vlaky i další regiony, takže jedno API
+umí odjezdové tabule i skutečné vyhledávání spojení s přestupy. **API klíč není potřeba.**
 
-- Departures: `GET /api/v5/stoptimes?stopId=…&n=24`
-- Connections: `GET /api/v5/plan?fromPlace=…&toPlace=…&numItineraries=4`
-- Stop search: `GET /api/v1/geocode?type=STOP&text=…` (biased towards Brno)
+- Odjezdy: `GET /api/v5/stoptimes?stopId=…&n=24`
+- Spojení: `GET /api/v5/plan?fromPlace=…&toPlace=…&numItineraries=4`
+- Hledání zastávek: `GET /api/v1/geocode?type=STOP&text=…` (se zvýhodněním Brna)
 
-**Delays:** KORDIS publishes no public live feed (its live data goes to Google only, and the IDS
-JMK map API needs auth), so Brno times are **scheduled**. The app shows a delay ("+2 min") only
-where the feed reports live data (Prague PID has it today). If a Brno live feed reaches
-Transitous later, delays appear automatically.
+**Zpoždění:** KORDIS nezveřejňuje žádná živá data (posílá je jen Googlu a API mapy IDS JMK
+vyžaduje přihlášení), proto jsou časy v Brně **podle jízdního řádu**. Zpoždění („+2 min“)
+aplikace ukáže jen tam, kde zdroj živá data má (dnes třeba pražská PID). Pokud se brněnská živá
+data později dostanou do Transitous, zpoždění se objeví automaticky.
 
-**Terms:** Transitous is meant for free and open-source, non-commercial apps, on a best-effort
-basis. Apps must link to <https://transitous.org/sources/> (each screen shows "Data:
-transitous.org/sources"). The app only calls the API when you open a screen, tap Obnovit (Refresh) or pull
-down, and every 3 minutes while a board stays open. If you plan heavier use, ask in the Transitous
-Matrix channel or run your own MOTIS server and set it under **Data source** in the settings.
+**Podmínky:** Transitous je určený pro bezplatné, open-source a nekomerční aplikace a funguje
+na principu „best effort“. Aplikace musí odkazovat na <https://transitous.org/sources/> (každá
+obrazovka má v patičce „Data: transitous.org/sources“). Aplikace volá API jen při otevření
+obrazovky, po klepnutí na Obnovit nebo stažení dolů a pak každé 3 minuty, dokud je tabule
+otevřená. Pokud plánujete větší zátěž, ozvěte se v Matrix kanálu Transitous, nebo si spusťte
+vlastní server MOTIS a nastavte ho v nastavení v sekci **Zdroj dat**.
 
-## How it works
+## Jak to funguje
 
-1. In the **Settings App** you search for stops. The Settings App has no network access, so it
-   writes the query to `settingsStorage` (`search`). The Side Service sees the change, calls the
-   geocoder and writes the matches back (`searchResults`).
-2. Favourites are saved in `settingsStorage` as `stops` and `routes`.
-3. On the watch, each page asks the Side Service (`favs.get`, `stop.get`, `route.get`). The Side
-   Service fetches and trims the data to a few hundred bytes (line, colour, headsign, epoch time,
-   delay, platform) before sending it over Bluetooth.
-4. The watch counts minutes down locally and only re-fetches every 3 minutes.
+1. V **Settings App** hledáte zastávky. Settings App nemá přístup k internetu, takže dotaz zapíše
+   do `settingsStorage` (`search`). Side Service změnu zachytí, zavolá geokodér a výsledky zapíše
+   zpět (`searchResults`).
+2. Oblíbené se ukládají do `settingsStorage` jako `stops` a `routes`.
+3. Každá stránka v hodinkách se ptá Side Service (`favs.get`, `stop.get`, `route.get`). Side
+   Service stáhne data a ořeže je na pár set bajtů (linka, barva, směr, čas v epoch ms, zpoždění,
+   nástupiště), než je pošle přes Bluetooth.
+4. Hodinky odpočítávají minuty samy a data znovu stahují jen každé 3 minuty.
 
-## Using it on the watch
+## Ovládání na hodinkách
 
-- **Home:** tap a stop or a route. Pull down at the top, or tap **Obnovit**, to reload favourites.
-- **Stop:** each row shows the line badge (in the line's own colour), direction, scheduled time
-  and platform, and minutes until departure on the right. Delays show under the minutes when live.
-- **Route:** each card shows `leave → arrive`, "N min", duration, transfers and the line chain
-  (e.g. `1 › 44`).
-- **Errors:** "Telefon není připojen k internetu." when the phone is offline. "Telefon není dostupný…" when
-  the watch can't reach the Zepp app (Bluetooth off, app closed). The home list stays visible
-  offline from the watch's cache.
+- **Domů:** klepněte na zastávku nebo trasu. Seznam oblíbených znovu načtete stažením dolů na
+  začátku stránky nebo tlačítkem **Obnovit**.
+- **Zastávka:** každý řádek ukazuje badge linky (v barvě linky), směr, čas podle jízdního řádu
+  a nástupiště, vpravo pak minuty do odjezdu. Pokud jsou k dispozici živá data, pod minutami se
+  ukáže zpoždění.
+- **Trasa:** každý spoj ukazuje `odjezd > příjezd`, „za N min“, délku cesty, počet přestupů
+  a řetěz linek (např. `1 › 44`).
+- **Chyby:** „Telefon není připojen k internetu.“, když je telefon offline. „Telefon není
+  dostupný…“, když se hodinky nespojí s aplikací Zepp (vypnutý Bluetooth, zavřená aplikace).
+  Seznam na domovské obrazovce zůstává díky uložené kopii v hodinkách vidět i offline.
 
-## Setup
+## Instalace
 
-Requirements: Node.js 18+, the Zepp OS CLI and a Zepp account in developer mode.
+Požadavky: Node.js 18+, Zepp OS CLI a účet Zepp v režimu vývojáře.
 
 ```bash
 npm i -g @zeppos/zeus-cli
 npm install
 ```
 
-1. **App ID:** `app.json` uses `1093201` as a placeholder. Create an app in the
-   [Zepp developer console](https://console.zepp.com/) and put its App ID in `app.json`
-   (`app.appId`), or installing on a real watch fails.
-2. **Simulator:** install the Zepp OS Simulator, start it, then run `zeus dev` and pick a round and
-   a square device to check both layouts.
-3. **Real watch:** in the Zepp phone app enable developer mode (Profile › Settings › About, tap the
-   Zepp logo 7 times). Then run `zeus preview`, choose your watch and scan the QR code in the Zepp
-   app (Profile › Developer mode › Scan).
-4. **Add favourites:** Zepp app › Profile › your watch › App settings › **SalinaCheck**.
-   - Search a stop (keep the Zepp app open while it searches).
-   - **+ Zastávka** saves it as a favourite stop.
-   - **Odkud** (from) on one stop and **Kam** (to) on another, then **Uložit trasu**. **⇄** in the list adds the
-     return trip.
-5. Open SalinaCheck on the watch.
+1. **App ID:** `app.json` používá `1093201` jen jako zástupnou hodnotu. Vytvořte aplikaci
+   v [Zepp developer console](https://console.zepp.com/) a její App ID zapište do `app.json`
+   (`app.appId`), jinak instalace na skutečné hodinky selže.
+2. **Simulátor:** nainstalujte Zepp OS Simulator, spusťte ho, pak spusťte `zeus dev` a vyberte
+   kulaté i čtvercové zařízení, abyste ověřili oba layouty.
+3. **Skutečné hodinky:** v aplikaci Zepp v telefonu zapněte režim vývojáře (Profil › Nastavení ›
+   O aplikaci, 7× klepněte na logo Zepp). Pak spusťte `zeus preview`, vyberte hodinky a naskenujte
+   QR kód v aplikaci Zepp (Profil › Režim vývojáře › Skenovat).
+4. **Přidání oblíbených:** aplikace Zepp › Profil › vaše hodinky › Nastavení aplikací ›
+   **SalinaCheck**.
+   - Vyhledejte zastávku (během hledání nechte aplikaci Zepp otevřenou).
+   - **+ Zastávka** ji uloží mezi oblíbené zastávky.
+   - Klepněte na **Odkud** u jedné zastávky a **Kam** u druhé, pak na **Uložit trasu**. **⇄**
+     v seznamu přidá zpáteční trasu.
+5. Otevřete SalinaCheck na hodinkách.
 
-`zeus build` creates the `.zab` package in `dist/`.
+`zeus build` vytvoří balíček `.zab` ve složce `dist/`.
 
-## Notes
+## Poznámky
 
-- Stop IDs look like `cz-IDS-JMK_U1146N176` (Transitous IDs). Train stations come from the national
-  rail feed (`cz-CZPTT_…`) and are listed separately from the IDS JMK stop of the same name. Both
-  work, and the IDS JMK stop also lists trains that call there.
-- Times are formatted in the watch's local time zone.
-- Night lines in Brno have black badges with yellow numbers, matching the official colours.
+- ID zastávek vypadají jako `cz-IDS-JMK_U1146N176` (ID z Transitous). Vlakové stanice pocházejí
+  z celostátního železničního feedu (`cz-CZPTT_…`) a ve výsledcích jsou zvlášť od stejnojmenné
+  zastávky IDS JMK. Fungují obě a zastávka IDS JMK ukazuje i vlaky, které tam zastavují.
+- Časy se zobrazují v místním časovém pásmu hodinek.
+- Noční linky v Brně mají černé badge se žlutými čísly podle oficiálních barev.
