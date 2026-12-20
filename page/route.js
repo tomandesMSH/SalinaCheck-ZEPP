@@ -27,8 +27,9 @@ const AUTO_REFRESH_MS = 3 * 60 * 1000
 const TICK_MS = 20 * 1000
 
 function transfersText(n) {
-  if (!n) return 'direct'
-  return n === 1 ? '1 transfer' : `${n} transfers`
+  if (!n) return 'přímý spoj'
+  if (n === 1) return '1 přestup'
+  return n < 5 ? `${n} přestupy` : `${n} přestupů`
 }
 
 function duration(dep, arr) {
@@ -68,7 +69,7 @@ Page(
             this.state.data = res
             this.state.error = ''
           } else {
-            this.state.error = (res && res.message) || 'Something went wrong.'
+            this.state.error = (res && res.message) || 'Něco se pokazilo.'
           }
         })
         .catch(() => {
@@ -103,7 +104,7 @@ Page(
 
       const d = this.state.data
       const err = this.state.error
-      const status = this.state.busy ? 'Searching…' : err || (d ? updatedText(d.at) : '')
+      const status = this.state.busy ? 'Hledám…' : err || (d ? updatedText(d.at) : '')
       const sh = err ? px(60) : px(32)
       this.statusW = bag.add(
         text({
@@ -173,7 +174,7 @@ Page(
       })
 
       y += px(8)
-      bag.add(button(y, 'Refresh', () => this.refresh()))
+      bag.add(button(y, 'Obnovit', () => this.refresh()))
       y += px(72) + px(16)
       bag.add(text({ x: 0, y, w: W, h: px(30), text: 'Data: transitous.org/sources', text_size: px(18), color: C.dim, align_h: align.CENTER_H }))
       y += px(30) + BOTTOM_PAD

@@ -57,7 +57,7 @@ Page(
             this.state.data = res
             this.state.error = ''
           } else {
-            this.state.error = (res && res.message) || 'Something went wrong.'
+            this.state.error = (res && res.message) || 'Něco se pokazilo.'
           }
         })
         .catch(() => {
@@ -89,7 +89,7 @@ Page(
           y,
           w: CW,
           h: px(48),
-          text: this.state.stop.name || 'Stop',
+          text: this.state.stop.name || 'Zastávka',
           text_size: px(32),
           align_h: align.CENTER_H,
         }),
@@ -97,7 +97,7 @@ Page(
       y += px(48)
 
       const d = this.state.data
-      const status = this.state.busy ? 'Loading…' : this.state.error || (d ? updatedText(d.at) : '')
+      const status = this.state.busy ? 'Načítám…' : this.state.error || (d ? updatedText(d.at) : '')
       this.statusW = bag.add(
         text({
           x: X,
@@ -116,7 +116,7 @@ Page(
       // Drop departures that have already left since the last fetch.
       const deps = d ? d.deps.filter((x) => x.t >= Date.now() - 30000) : []
       if (d && !deps.length) {
-        bag.add(text({ x: X, y, w: CW, h: px(60), text: 'No departures soon.', color: C.dim, align_h: align.CENTER_H }))
+        bag.add(text({ x: X, y, w: CW, h: px(60), text: 'V nejbližší době nic nejede.', color: C.dim, align_h: align.CENTER_H }))
         y += px(70)
       }
 
@@ -133,7 +133,7 @@ Page(
 
         // Second line: scheduled time, platform, delay (when the feed has live data).
         const parts = [hhmm(dep.t - (dep.d || 0) * 60000)]
-        if (dep.p) parts.push(`pl. ${dep.p}`)
+        if (dep.p) parts.push(`nást. ${dep.p}`)
         bag.add(text({ x: tx, y: y + px(46), w: tw, h: px(36), text: parts.join(' · '), text_size: px(22), color: C.dim }))
 
         const late = dep.d != null && dep.d > 0
@@ -168,7 +168,7 @@ Page(
       })
 
       y += px(8)
-      bag.add(button(y, 'Refresh', () => this.refresh()))
+      bag.add(button(y, 'Obnovit', () => this.refresh()))
       y += px(72) + px(16)
       bag.add(text({ x: 0, y, w: W, h: px(30), text: 'Data: transitous.org/sources', text_size: px(18), color: C.dim, align_h: align.CENTER_H }))
       y += px(30) + BOTTOM_PAD

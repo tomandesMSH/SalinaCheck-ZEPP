@@ -125,24 +125,24 @@ export function hhmm(t) {
   return `${d.getHours()}:${m < 10 ? '0' : ''}${m}`
 }
 
-// Minutes until departure, rounded down; "now" under a minute.
+// Minutes until departure, rounded down; "teď" under a minute.
 export function inMinutes(t) {
   const mins = Math.floor((t - Date.now()) / 60000)
-  if (mins <= 0) return 'now'
+  if (mins <= 0) return 'teď'
   if (mins < 60) return `${mins} min`
   return hhmm(t)
 }
 
 export function delayText(d) {
   if (d == null) return ''
-  if (d === 0) return 'on time'
+  if (d === 0) return 'včas'
   return d > 0 ? `+${d} min` : `${d} min`
 }
 
 export function updatedText(at) {
   if (!at) return ''
   const mins = Math.floor((Date.now() - at) / 60000)
-  return mins <= 0 ? `Updated ${hhmm(at)}` : `Updated ${mins} min ago`
+  return mins <= 0 ? `Aktualizováno ${hhmm(at)}` : `Aktualizováno před ${mins} min`
 }
 
 // Parse page params (string JSON from router.push).
@@ -156,4 +156,4 @@ export function parseParams(p) {
   }
 }
 
-export const ERR_NO_PHONE = 'Phone not reachable. Open the Zepp app and check Bluetooth.'
+export const ERR_NO_PHONE = 'Telefon není dostupný. Otevřete aplikaci Zepp a zkontrolujte Bluetooth.'

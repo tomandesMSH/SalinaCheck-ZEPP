@@ -7,7 +7,7 @@
     "version": { "code": 1, "name": "1.0.0" },
     "icon": "icon.png",
     "vender": "zepp",
-    "description": "Brno and South Moravia departures and connections"
+    "description": "Odjezdy a spojení MHD v Brně a Jihomoravském kraji"
   },
   "permissions": ["data:os.device.info"],
   "runtime": {

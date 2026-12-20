@@ -1,4 +1,4 @@
-// Settings App, shown in the Zepp phone app (Profile › your watch › App settings › SalinaCheck).
+// Settings App, shown in the Zepp phone app (Profile › your watch › App settings › SalinaCheck). UI text is Czech.
 // Everything lives in settingsStorage as JSON strings:
 //   stops         [{ id, name }]
 //   routes        [{ from: { id, name }, to: { id, name } }]
@@ -110,11 +110,11 @@ AppSettingsPage({
     const shown = !waiting && results.q && results.q === search.q ? results : null
 
     const searchCard = card([
-      h('Find a stop'),
-      p('Type a stop name, e.g. "Česká", "Mendlovo", "Blansko".', { marginTop: '4px', marginBottom: '12px' }),
+      h('Najít zastávku'),
+      p('Napište název zastávky, např. „Česká“, „Mendlovo“, „Blansko“.', { marginTop: '4px', marginBottom: '12px' }),
       TextInput({
-        label: search.q ? `Search: ${search.q}` : 'Tap to search',
-        placeholder: 'Stop name',
+        label: search.q ? `Hledáno: ${search.q}` : 'Klepněte a hledejte',
+        placeholder: 'Název zastávky',
         value: '',
         maxLength: 60,
         labelStyle: { fontSize: '15px', color: RED },
@@ -124,7 +124,7 @@ AppSettingsPage({
           if (q.length >= 2) setJson(storage, 'search', { q, ts: Date.now() })
         },
       }),
-      waiting ? p('Searching… (keep the Zepp app open)', { marginTop: '12px' }) : null,
+      waiting ? p('Hledám… (nechte aplikaci Zepp otevřenou)', { marginTop: '12px' }) : null,
       shown && shown.message ? p(shown.message, { marginTop: '12px', color: '#c2410c' }) : null,
       shown && shown.items && shown.items.length
         ? View(
@@ -137,10 +137,10 @@ AppSettingsPage({
                 ].filter(Boolean),
                 [
                   isFav(s)
-                    ? btn('Saved', () => {})
-                    : btn('+ Stop', () => setJson(storage, 'stops', stops.concat([{ id: s.id, name: s.name }])), true),
-                  btn('From', () => setJson(storage, 'routeDraft', { ...draft, from: { id: s.id, name: s.name } })),
-                  btn('To', () => setJson(storage, 'routeDraft', { ...draft, to: { id: s.id, name: s.name } })),
+                    ? btn('Uloženo', () => {})
+                    : btn('+ Zastávka', () => setJson(storage, 'stops', stops.concat([{ id: s.id, name: s.name }])), true),
+                  btn('Odkud', () => setJson(storage, 'routeDraft', { ...draft, from: { id: s.id, name: s.name } })),
+                  btn('Kam', () => setJson(storage, 'routeDraft', { ...draft, to: { id: s.id, name: s.name } })),
                 ],
               ),
             ),
@@ -154,13 +154,13 @@ AppSettingsPage({
       draft.from || draft.to
         ? card(
             [
-              h('New route'),
-              p(`From: ${draft.from ? draft.from.name : '— pick "From" in search'}`, { marginTop: '6px', color: INK }),
-              p(`To: ${draft.to ? draft.to.name : '— pick "To" in search'}`, { color: INK }),
+              h('Nová trasa'),
+              p(`Odkud: ${draft.from ? draft.from.name : '— ve vyhledávání zvolte „Odkud“'}`, { marginTop: '6px', color: INK }),
+              p(`Kam: ${draft.to ? draft.to.name : '— ve vyhledávání zvolte „Kam“'}`, { color: INK }),
               View({ style: { display: 'flex', flexDirection: 'row', marginTop: '12px' } }, [
                 canSave
                   ? btn(
-                      'Save route',
+                      'Uložit trasu',
                       () => {
                         const exists = routes.some((r) => sameStop(r.from, draft.from) && sameStop(r.to, draft.to))
                         if (!exists) setJson(storage, 'routes', routes.concat([{ from: draft.from, to: draft.to }]))
@@ -169,8 +169,8 @@ AppSettingsPage({
                       true,
                     )
                   : null,
-                btn('Swap', () => setJson(storage, 'routeDraft', { from: draft.to, to: draft.from })),
-                btn('Cancel', () => storage.removeItem('routeDraft')),
+                btn('Prohodit', () => setJson(storage, 'routeDraft', { from: draft.to, to: draft.from })),
+                btn('Zrušit', () => storage.removeItem('routeDraft')),
               ].filter(Boolean)),
             ],
             { borderLeft: `4px solid ${RED}` },
@@ -179,7 +179,7 @@ AppSettingsPage({
 
     // ---------- favourites ----------
     const stopsCard = card([
-      h(`Favourite stops (${stops.length})`),
+      h(`Oblíbené zastávky (${stops.length})`),
       stops.length
         ? View(
             { style: { marginTop: '4px' } },
@@ -189,16 +189,16 @@ AppSettingsPage({
                 [
                   btn('↑', () => setJson(storage, 'stops', move(stops, i, -1))),
                   btn('↓', () => setJson(storage, 'stops', move(stops, i, 1))),
-                  btn('Remove', () => setJson(storage, 'stops', stops.filter((_, k) => k !== i))),
+                  btn('Odebrat', () => setJson(storage, 'stops', stops.filter((_, k) => k !== i))),
                 ],
               ),
             ),
           )
-        : p('None yet. Search above and tap "+ Stop".', { marginTop: '4px' }),
+        : p('Zatím žádné. Vyhledejte zastávku nahoře a klepněte na „+ Zastávka“.', { marginTop: '4px' }),
     ])
 
     const routesCard = card([
-      h(`Favourite routes (${routes.length})`),
+      h(`Oblíbené trasy (${routes.length})`),
       routes.length
         ? View(
             { style: { marginTop: '4px' } },
@@ -215,27 +215,27 @@ AppSettingsPage({
                     if (!exists) setJson(storage, 'routes', routes.concat([rev]))
                   }),
                   btn('↑', () => setJson(storage, 'routes', move(routes, i, -1))),
-                  btn('Remove', () => setJson(storage, 'routes', routes.filter((_, k) => k !== i))),
+                  btn('Odebrat', () => setJson(storage, 'routes', routes.filter((_, k) => k !== i))),
                 ],
               ),
             ),
           )
-        : p('None yet. In search, tap "From" on one stop and "To" on another, then "Save route".', { marginTop: '4px' }),
-      routes.length ? p('⇄ adds the return trip.', { marginTop: '8px', fontSize: '12px' }) : null,
+        : p('Zatím žádné. Ve vyhledávání klepněte u jedné zastávky na „Odkud“, u druhé na „Kam“ a pak na „Uložit trasu“.', { marginTop: '4px' }),
+      routes.length ? p('⇄ přidá zpáteční trasu.', { marginTop: '8px', fontSize: '12px' }) : null,
     ])
 
     // ---------- advanced ----------
     const serverCard = card([
-      h('Data source'),
+      h('Zdroj dat'),
       p(
-        'Timetables come from Transitous (transitous.org), a free community route planner that includes IDS JMK, Czech trains and other regions. No API key is needed. Brno has no public live data, so times are scheduled; delays appear where a live feed exists.',
+        'Jízdní řády pocházejí z Transitous (transitous.org), bezplatného komunitního vyhledávače spojení, který obsahuje IDS JMK, české vlaky i další regiony. API klíč není potřeba. Brno zatím nezveřejňuje živá data, proto jsou časy podle jízdního řádu; zpoždění se zobrazí tam, kde živá data existují.',
         { marginTop: '4px' },
       ),
-      p(`Server: ${server || 'https://api.transitous.org (default)'}`, { marginTop: '8px', fontFamily: 'monospace', fontSize: '12px', color: INK }),
+      p(`Server: ${server || 'https://api.transitous.org (výchozí)'}`, { marginTop: '8px', fontFamily: 'monospace', fontSize: '12px', color: INK }),
       View({ style: { marginTop: '8px' } }, [
         TextInput({
-          label: 'Change server (advanced)',
-          placeholder: 'https://your-motis-server.example',
+          label: 'Změnit server (pro pokročilé)',
+          placeholder: 'https://vas-motis-server.example',
           value: '',
           maxLength: 200,
           labelStyle: { fontSize: '14px', color: RED },
@@ -245,21 +245,21 @@ AppSettingsPage({
           },
         }),
       ]),
-      server ? View({ style: { marginTop: '8px' } }, [btn('Use default server', () => storage.removeItem('server'))]) : null,
-      p('Only for a self-hosted MOTIS 2 server with the same API.', { marginTop: '8px', fontSize: '12px' }),
+      server ? View({ style: { marginTop: '8px' } }, [btn('Použít výchozí server', () => storage.removeItem('server'))]) : null,
+      p('Jen pro vlastní server MOTIS 2 se stejným API.', { marginTop: '8px', fontSize: '12px' }),
     ])
 
     return View({ style: { background: '#f7f6f3', minHeight: '100vh', paddingTop: '16px' } }, [
       View({ style: { margin: '0 16px 16px' } }, [
         Text({ style: { fontSize: '22px', fontWeight: 'bold', color: INK } }, ['SalinaCheck']),
-        p('Departures and connections for Brno and South Moravia on your watch.', { marginTop: '4px' }),
+        p('Odjezdy a spojení po Brně a Jihomoravském kraji na vašich hodinkách.', { marginTop: '4px' }),
       ]),
       searchCard,
       draftCard,
       stopsCard,
       routesCard,
       serverCard,
-      p('Data: transitous.org/sources (CC BY and other open licences).', {
+      p('Data: transitous.org/sources (CC BY a další otevřené licence).', {
         margin: '0 16px 24px',
         fontSize: '12px',
         textAlign: 'center',

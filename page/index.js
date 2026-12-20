@@ -33,7 +33,7 @@ Page(
     refresh() {
       if (this.state.busy) return
       this.state.busy = true
-      this.setStatus('Loading…', false)
+      this.setStatus('Načítám…', false)
       this.request({ method: 'favs.get' }, { timeout: 15000 })
         .then((res) => {
           if (res && res.ok) {
@@ -42,12 +42,12 @@ Page(
             storage.setItem(CACHE_KEY, JSON.stringify(favs))
             this.state.status = ''
           } else {
-            this.state.status = (res && res.message) || 'Something went wrong.'
+            this.state.status = (res && res.message) || 'Něco se pokazilo.'
             this.state.isError = true
           }
         })
         .catch(() => {
-          this.state.status = this.state.favs ? 'Offline: showing saved list.' : ERR_NO_PHONE
+          this.state.status = this.state.favs ? 'Offline: zobrazuji uložený seznam.' : ERR_NO_PHONE
           this.state.isError = true
         })
         .finally(() => {
@@ -80,7 +80,7 @@ Page(
       }
 
       if (favs.stops.length) {
-        section('Stops')
+        section('Zastávky')
         favs.stops.forEach((s) => {
           const bg = bag.add(rect({ x: X, y, w: CW, h: rowH }))
           const t = bag.add(text({ x: X + px(20), y, w: CW - px(40), h: rowH, text: s.name || s.id, text_size: px(30) }))
@@ -91,7 +91,7 @@ Page(
       }
 
       if (favs.routes.length) {
-        section('Routes')
+        section('Trasy')
         const rh = px(100)
         favs.routes.forEach((r) => {
           const bg = bag.add(rect({ x: X, y, w: CW, h: rh }))
@@ -112,7 +112,7 @@ Page(
             y,
             w: CW,
             h: px(150),
-            text: 'No favourites yet.\nAdd stops and routes in the Zepp app: your watch › App settings › SalinaCheck.',
+            text: 'Zatím nic oblíbeného.\nZastávky a trasy přidáte v aplikaci Zepp v nastavení aplikace SalinaCheck.',
             text_size: px(24),
             color: C.dim,
             align_h: align.CENTER_H,
@@ -139,7 +139,7 @@ Page(
         y += px(70)
       }
 
-      bag.add(button(y, 'Refresh', () => this.refresh()))
+      bag.add(button(y, 'Obnovit', () => this.refresh()))
       y += px(72) + px(16)
       bag.add(
         text({

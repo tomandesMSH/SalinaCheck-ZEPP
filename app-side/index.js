@@ -71,21 +71,21 @@ function lineOf(x) {
   return { n: String(name).slice(0, 6), c: color(x.routeColor), tc: color(x.routeTextColor) }
 }
 
-// Short description of a stop for the search list, e.g. "Brno · tram, bus".
+// Short description of a stop for the search list, e.g. "Brno · tramvaj, autobus".
 const MODE_NAMES = {
-  TRAM: 'tram',
-  BUS: 'bus',
-  COACH: 'coach',
-  TROLLEYBUS: 'trolleybus',
+  TRAM: 'tramvaj',
+  BUS: 'autobus',
+  COACH: 'autobus',
+  TROLLEYBUS: 'trolejbus',
   SUBWAY: 'metro',
-  FERRY: 'boat',
-  REGIONAL_RAIL: 'train',
-  REGIONAL_FAST_RAIL: 'train',
-  LONG_DISTANCE: 'train',
-  HIGHSPEED_RAIL: 'train',
-  NIGHT_RAIL: 'train',
-  SUBURBAN: 'train',
-  RAIL: 'train',
+  FERRY: 'loď',
+  REGIONAL_RAIL: 'vlak',
+  REGIONAL_FAST_RAIL: 'vlak',
+  LONG_DISTANCE: 'vlak',
+  HIGHSPEED_RAIL: 'vlak',
+  NIGHT_RAIL: 'vlak',
+  SUBURBAN: 'vlak',
+  RAIL: 'vlak',
 }
 function describe(item) {
   const town = (item.areas || []).find((a) => a.default) || {}
@@ -141,19 +141,19 @@ AppSideService(
         })
       } catch (e) {
         this.error('fetch failed %s: %s', url, e && e.message)
-        return fail('network', 'No internet on the phone.')
+        return fail('network', 'Telefon není připojen k internetu.')
       }
       let body = resp.body
       if (typeof body === 'string') {
         try {
           body = JSON.parse(body)
         } catch (e) {
-          return fail('parse', 'Bad response from server.')
+          return fail('parse', 'Server vrátil neplatnou odpověď.')
         }
       }
-      if (resp.status === 429) return fail('http', 'Too many requests. Try again in a minute.')
-      if (resp.status < 200 || resp.status >= 300) return fail('http', `Server error (HTTP ${resp.status}).`)
-      if (!body || typeof body !== 'object') return fail('parse', 'Bad response from server.')
+      if (resp.status === 429) return fail('http', 'Příliš mnoho požadavků. Zkuste to za minutu.')
+      if (resp.status < 200 || resp.status >= 300) return fail('http', `Chyba serveru (HTTP ${resp.status}).`)
+      if (!body || typeof body !== 'object') return fail('parse', 'Server vrátil neplatnou odpověď.')
       return { ok: true, body }
     },
 
@@ -169,11 +169,11 @@ AppSideService(
         seen[x.id] = true
         items.push({ id: x.id, name: x.name, info: describe(x) })
       })
-      return { items, message: items.length ? '' : 'No stops found.' }
+      return { items, message: items.length ? '' : 'Žádná zastávka nenalezena.' }
     },
 
     async getDepartures(id) {
-      if (!id) return fail('input', 'Missing stop.')
+      if (!id) return fail('input', 'Chybí zastávka.')
       const r = await this.getJson(`/api/v5/stoptimes?n=24&stopId=${encodeURIComponent(id)}`)
       if (!r.ok) return r
       const now = Date.now() - 60000
@@ -197,7 +197,7 @@ AppSideService(
     },
 
     async getConnections(from, to) {
-      if (!from || !to) return fail('input', 'Missing route.')
+      if (!from || !to) return fail('input', 'Chybí trasa.')
       const r = await this.getJson(
         `/api/v5/plan?fromPlace=${encodeURIComponent(from)}&toPlace=${encodeURIComponent(to)}` +
           `&numItineraries=${MAX_CONNECTIONS + 1}`,
@@ -223,7 +223,7 @@ AppSideService(
         })
       })
       conns.sort((a, b) => a.dep - b.dep)
-      if (!conns.length) return fail('empty', 'No connection found soon.')
+      if (!conns.length) return fail('empty', 'V nejbližší době nejede žádný spoj.')
       return { ok: true, conns: conns.slice(0, MAX_CONNECTIONS), at: Date.now() }
     },
   }),
