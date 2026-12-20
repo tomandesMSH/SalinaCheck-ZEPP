@@ -1,0 +1,13 @@
+{
+  "name": "zastavka-zepp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zepp OS mini-app: Brno / IDS JMK departures and connections",
+  "main": "app.js",
+  "devDependencies": {
+    "@zeppos/device-types": "^3.0.0"
+  },
+  "dependencies": {
+    "@zeppos/zml": "0.0.43"
+  }
+}
