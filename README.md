@@ -1,7 +1,10 @@
 # SalinaCheck
 
-A Zepp OS mini-app for public transport in **Brno and South Moravia (IDS JMK)**: live departure
+A Zepp OS mini-app for public transport in **Brno and South Moravia (IDS JMK)**: departure
 boards for your favourite stops and the next connections for your favourite routes, on your watch.
+
+The app's screens (watch and phone settings) are in Czech. Interactive demo:
+<https://tomandes.eu/SalinaCheck-ZEPP/> (source in `docs/index.html`).
 
 ```
 app.js              App entry (zml BaseApp)
@@ -32,7 +35,7 @@ Transitous later, delays appear automatically.
 
 **Terms:** Transitous is meant for free and open-source, non-commercial apps, on a best-effort
 basis. Apps must link to <https://transitous.org/sources/> (each screen shows "Data:
-transitous.org/sources"). The app only calls the API when you open a screen, tap Refresh or pull
+transitous.org/sources"). The app only calls the API when you open a screen, tap Obnovit (Refresh) or pull
 down, and every 3 minutes while a board stays open. If you plan heavier use, ask in the Transitous
 Matrix channel or run your own MOTIS server and set it under **Data source** in the settings.
 
@@ -49,12 +52,12 @@ Matrix channel or run your own MOTIS server and set it under **Data source** in 
 
 ## Using it on the watch
 
-- **Home:** tap a stop or a route. Pull down at the top, or tap **Refresh**, to reload favourites.
+- **Home:** tap a stop or a route. Pull down at the top, or tap **Obnovit**, to reload favourites.
 - **Stop:** each row shows the line badge (in the line's own colour), direction, scheduled time
   and platform, and minutes until departure on the right. Delays show under the minutes when live.
-- **Route:** each card shows `leave → arrive`, "in N min", duration, transfers and the line chain
+- **Route:** each card shows `leave → arrive`, "N min", duration, transfers and the line chain
   (e.g. `1 › 44`).
-- **Errors:** "No internet on the phone." when the phone is offline. "Phone not reachable…" when
+- **Errors:** "Telefon není připojen k internetu." when the phone is offline. "Telefon není dostupný…" when
   the watch can't reach the Zepp app (Bluetooth off, app closed). The home list stays visible
   offline from the watch's cache.
 
@@ -77,8 +80,8 @@ npm install
    app (Profile › Developer mode › Scan).
 4. **Add favourites:** Zepp app › Profile › your watch › App settings › **SalinaCheck**.
    - Search a stop (keep the Zepp app open while it searches).
-   - **+ Stop** saves it as a favourite stop.
-   - **From** on one stop and **To** on another, then **Save route**. **⇄** in the list adds the
+   - **+ Zastávka** saves it as a favourite stop.
+   - **Odkud** (from) on one stop and **Kam** (to) on another, then **Uložit trasu**. **⇄** in the list adds the
      return trip.
 5. Open SalinaCheck on the watch.
 

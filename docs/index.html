@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalinaCheck: odjezdy MHD v Brně na hodinkách Zepp OS</title>
+<meta name="description" content="Mini-aplikace pro Zepp OS: odjezdové tabule oblíbených zastávek a nejbližší spoje oblíbených tras v Brně a Jihomoravském kraji.">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --card: #ffffff;
+    --ink: #1f1e1d;
+    --muted: #6b6a68;
+    --line: #e3e1dc;
+    --accent: #d40000;
+    --accent-ink: #b00000;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1918;
+      --card: #242321;
+      --ink: #f2f0eb;
+      --muted: #a3a19c;
+      --line: #383633;
+      --accent-ink: #ff7a6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
+  a { color: var(--accent-ink); }
+  code { font-family: var(--mono); font-size: 0.9em; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+  header h1 { font-size: 40px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 18px; max-width: 600px; }
+  header .links { margin-top: 16px; display: flex; gap: 20px; font-size: 15px; }
+
+  h2 { font-size: 22px; margin: 64px 0 16px; }
+
+  /* Preview */
+  .preview { display: grid; grid-template-columns: 1fr 320px; gap: 32px; margin-top: 40px; align-items: start; }
+  .stage { display: flex; gap: 40px; justify-content: center; align-items: flex-end; flex-wrap: wrap; padding: 32px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .device { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; }
+  .device figcaption { font-size: 13px; color: var(--muted); }
+  .bezel { background: #2b2b2b; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .bezel.square { border-radius: 54px; }
+  .bezel.round { border-radius: 50%; padding: 18px; }
+  .screen { position: relative; overflow: hidden; background: #000; transform-origin: top left; }
+  .screen.square { border-radius: 52px; }
+  .screen.round { border-radius: 50%; }
+  .scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .content { position: relative; }
+  .w { position: absolute; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .w > span { overflow: hidden; text-overflow: ellipsis; }
+  .w.right { justify-content: flex-end; }
+  .w.center { justify-content: center; text-align: center; }
+  .w.wrap { white-space: normal; line-height: 1.2; }
+  .r { position: absolute; }
+  .tap { cursor: pointer; }
+  .tap:active { background: #3a3a3c !important; }
+  .btn { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; background: #d40000; cursor: pointer; user-select: none; border: 0; font-family: inherit; }
+  .btn:active { background: #9a0000; }
+
+  .controls { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .controls h3 { margin: 0 0 4px; font-size: 15px; }
+  .controls .hint { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  .field { margin-bottom: 16px; }
+  .field label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .field label span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .field.check label { justify-content: flex-start; gap: 8px; align-items: center; margin: 0; }
+  .field .note { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+  select { width: 100%; font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+
+  /* Info sections */
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  ol.steps { padding-left: 22px; margin: 0; }
+  ol.steps li { margin-bottom: 14px; }
+  ol.steps li p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  pre { font-family: var(--mono); font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 8px 0 0; }
+  footer { margin-top: 72px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .preview { grid-template-columns: 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    header h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>SalinaCheck</h1>
+    <p>Odjezdy MHD v Brně a okolí na hodinkách Zepp OS. Odjezdová tabule oblíbených zastávek a nejbližší spoje oblíbených tras, bez vytahování telefonu.</p>
+    <div class="links">
+      <a href="https://github.com/tomandesMSH/SalinaCheck-ZEPP">Zdrojový kód na GitHubu</a>
+      <a href="#instalace">Instalace</a>
+    </div>
+  </header>
+
+  <section class="preview" aria-label="Interaktivní náhled">
+    <div class="stage" id="stage"></div>
+
+    <form class="controls" id="controls" onsubmit="return false">
+      <h3>Vyzkoušejte si to</h3>
+      <p class="hint">Klepněte na hodinkách na zastávku nebo trasu, nebo přepínejte níže. Časy jsou skutečné jízdní řády IDS JMK pro všední den kolem 7:30.</p>
+
+      <div class="field">
+        <label for="screen">Obrazovka</label>
+        <select id="screen">
+          <option value="home">Domů: oblíbené</option>
+          <option value="stop:0">Odjezdy: Hlavní nádraží</option>
+          <option value="stop:1">Odjezdy: Česká</option>
+          <option value="route:0">Spojení: Česká → Hlavní nádraží</option>
+          <option value="route:1">Spojení: Mendlovo nám. → Královo Pole</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="elapsed">Uplynulý čas <span id="elapsedOut"></span></label>
+        <input type="range" id="elapsed" min="0" max="6" value="0">
+      </div>
+      <hr>
+      <div class="field">
+        <label for="state">Stav</label>
+        <select id="state">
+          <option value="ok">Aktuální</option>
+          <option value="loading">Načítání</option>
+          <option value="network">Telefon bez internetu</option>
+          <option value="phone">Hodinky bez spojení s telefonem</option>
+        </select>
+      </div>
+      <div class="field check">
+        <label><input type="checkbox" id="delays"> Ukázat zpoždění</label>
+        <p class="note">Brno zatím nezveřejňuje živá data, takže aplikace dnes ukazuje časy podle jízdního řádu. Takhle bude vypadat, až živá data budou k dispozici.</p>
+      </div>
+    </form>
+  </section>
+
+  <h2>Jak to funguje</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Hodinky</h3>
+      <p>Na hlavní obrazovce jsou oblíbené zastávky a trasy. Zastávka ukáže linku, směr, nástupiště a za kolik minut to jede. Trasa ukáže tři nejbližší spoje s přestupy. Obnovíte tlačítkem nebo stažením dolů.</p>
+    </div>
+    <div class="card">
+      <h3>Telefon</h3>
+      <p>Veškeré stahování a zpracování dělá Side Service v aplikaci Zepp. Do hodinek posílá jen pár set bajtů hotových údajů. Zastávky a trasy si vyberete v nastavení aplikace v telefonu.</p>
+    </div>
+    <div class="card">
+      <h3>Data</h3>
+      <p>Jízdní řády IDS JMK, vlaků i dalších regionů dodává <a href="https://transitous.org">Transitous</a>, bezplatný komunitní vyhledávač spojení. Bez API klíče a bez analytiky.</p>
+    </div>
+  </div>
+
+  <h2 id="instalace">Instalace</h2>
+  <ol class="steps">
+    <li>
+      <strong>Nainstalujte nástroje</strong> (Node.js 18 nebo novější)
+      <pre>npm i -g @zeppos/zeus-cli
+git clone https://github.com/tomandesMSH/SalinaCheck-ZEPP
+cd SalinaCheck-ZEPP
+npm install</pre>
+    </li>
+    <li>
+      <strong>Zapněte vývojářský režim</strong>
+      <p>Aplikace Zepp → Profil → Nastavení → O aplikaci, sedmkrát klepněte na logo Zepp.</p>
+    </li>
+    <li>
+      <strong>Nahrajte aplikaci do hodinek</strong>
+      <pre>zeus login
+zeus preview</pre>
+      <p>Vyberte svoje hodinky a QR kód naskenujte v aplikaci Zepp → Profil → Nastavení → Vývojářský režim → Skenovat. Pro instalaci do skutečných hodinek dejte do <code>app.json</code> vlastní App ID z <a href="https://console.zepp.com/">Zepp developer console</a>.</p>
+    </li>
+    <li>
+      <strong>Přidejte oblíbené</strong>
+      <p>V aplikaci Zepp otevřete Profil → vaše hodinky → nastavení aplikace SalinaCheck. Vyhledejte zastávku a klepněte na <em>+ Zastávka</em>. Pro trasu klepněte u jedné zastávky na <em>Odkud</em>, u druhé na <em>Kam</em> a pak na <em>Uložit trasu</em>.</p>
+    </li>
+  </ol>
+
+  <footer>
+    Neoficiální aplikace, nesouvisí s IDS JMK, KORDIS JMK ani Zepp. Data: <a href="https://transitous.org/sources/">transitous.org/sources</a>, jízdní řády IDS JMK od KORDIS JMK pod licencí CC BY 4.0. Časy jsou podle jízdního řádu, živá zpoždění pro Brno zatím nejsou veřejně dostupná.
+  </footer>
+</main>
+
+<script>
+// Mirrors the layout math in utils/ui.js and page/*.js so the preview matches the device.
+const DEVICES = [
+  { name: 'Amazfit Bip 6 · 390×450', W: 390, H: 450, round: false, display: 250 },
+  { name: 'Kulaté · 480×480', W: 480, H: 480, round: true, display: 250 },
+]
+
+const C = { card: '#1c1c1e', text: '#ffffff', dim: '#9a9a9f', accent: '#d40000', late: '#ff6b5a', ok: '#4cd964', err: '#ff6b5a' }
+const BASE = new Date(2026, 11, 21, 7, 30) // pondělí 7:30
+
+// Real IDS JMK timetable (Transitous, Monday ~7:30). m = minutes after BASE.
+const BOARDS = [
+  { name: 'Hlavní nádraží', deps: [
+    { n: '1', c: '#d40000', tc: '#ffffff', h: 'Řečkovice', m: 2, p: '2' },
+    { n: '8', c: '#e1cb31', tc: '#000000', h: 'Mifkova', m: 2, p: '4' },
+    { n: '67', c: '#2c82c8', tc: '#ffffff', h: 'Avion Shopping Park', m: 4, p: '5' },
+    { n: '9', c: '#8c4a9a', tc: '#ffffff', h: 'Čertova rokle', m: 4, p: '1' },
+    { n: '2', c: '#4ab95d', tc: '#ffffff', h: 'Modřice, smyčka', m: 5, p: '1' },
+    { n: '2', c: '#4ab95d', tc: '#ffffff', h: 'Stará osada', m: 5, p: '2' },
+    { n: '9', c: '#8c4a9a', tc: '#ffffff', h: 'Juliánov', m: 5, p: '2' },
+    { n: '12', c: '#00ccff', tc: '#000000', h: 'Technologický park', m: 6, p: '3' },
+  ] },
+  { name: 'Česká', deps: [
+    { n: '9', c: '#8c4a9a', tc: '#ffffff', h: 'Čertova rokle', m: 2, p: '6' },
+    { n: '32', c: '#008033', tc: '#ffffff', h: 'Srbská', m: 3, p: '7' },
+    { n: '3', c: '#009e9e', tc: '#ffffff', h: 'Rakovecká', m: 3, p: '4' },
+    { n: '4', c: '#ee7e1e', tc: '#ffffff', h: 'Babická', m: 3, p: '2' },
+    { n: '6', c: '#0777c1', tc: '#ffffff', h: 'Královo Pole, nádraží', m: 3, p: '2' },
+    { n: '3', c: '#009e9e', tc: '#ffffff', h: 'Stará osada', m: 4, p: '2' },
+    { n: '5', c: '#f31d7f', tc: '#ffffff', h: 'Mendlovo náměstí', m: 4, p: '1' },
+    { n: '12', c: '#00ccff', tc: '#000000', h: 'Technologický park', m: 6, p: '4' },
+  ] },
+]
+const L = { 4: { n: '4', c: '#ee7e1e', tc: '#ffffff' }, 9: { n: '9', c: '#8c4a9a', tc: '#ffffff' }, 6: { n: '6', c: '#0777c1', tc: '#ffffff' }, 52: { n: '52', c: '#2c82c8', tc: '#ffffff' }, E56: { n: 'E56', c: '#c1193a', tc: '#ffffff' } }
+const ROUTES = [
+  { from: 'Česká', to: 'Hlavní nádraží', conns: [
+    { dep: 3, arr: 8, tr: 0, lines: [L[4]] },
+    { dep: 6, arr: 11, tr: 0, lines: [L[9]] },
+    { dep: 9, arr: 14, tr: 0, lines: [L[4]] },
+  ] },
+  { from: 'Mendlovo náměstí', to: 'Královo Pole, nádraží', conns: [
+    { dep: 2, arr: 23, tr: 0, lines: [L[6]] },
+    { dep: 9, arr: 30, tr: 0, lines: [L[6]] },
+    { dep: 15, arr: 29, tr: 1, lines: [L[52], L.E56] },
+  ] },
+]
+// Example delays for the "show delays" toggle (minutes), by row.
+const DEMO_DELAYS = [1, 0, 3, 0, 2, 0, 0, 4]
+
+const MSG_NO_PHONE = 'Telefon není dostupný. Otevřete aplikaci Zepp a zkontrolujte Bluetooth.'
+const MSG_NETWORK = 'Telefon není připojen k internetu.'
+
+const pad = (n) => (n < 10 ? '0' : '') + n
+const at = (m) => new Date(BASE.getTime() + m * 60000)
+const hhmm = (d) => `${d.getHours()}:${pad(d.getMinutes())}`
+function inMinutes(t, now) {
+  const mins = Math.floor((t - now) / 60000)
+  if (mins <= 0) return 'teď'
+  if (mins < 60) return `${mins} min`
+  return hhmm(new Date(t))
+}
+function delayText(d) { if (d == null) return ''; if (d === 0) return 'včas'; return d > 0 ? `+${d} min` : `${d} min` }
+function transfersText(n) { if (!n) return 'přímý spoj'; if (n === 1) return '1 přestup'; return n < 5 ? `${n} přestupy` : `${n} přestupů` }
+function duration(a, b) { const m = Math.round((b - a) / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min` }
+
+function buildScreen(dev) {
+  const { W, H, round } = dev
+  const S = W / 480
+  const px = (n) => Math.round(n * S)
+  const X = Math.round(round ? W * 0.12 : W * 0.05)
+  const CW = W - 2 * X
+  const TOP = round ? Math.round(H * 0.14) : px(20)
+  const BOTTOM_PAD = round ? Math.round(H * 0.18) : px(30)
+
+  const screen = document.createElement('div')
+  screen.className = 'screen ' + (round ? 'round' : 'square')
+  Object.assign(screen.style, { width: W + 'px', height: H + 'px' })
+  const scroll = document.createElement('div')
+  scroll.className = 'scroll'
+  const content = document.createElement('div')
+  content.className = 'content'
+  scroll.appendChild(content)
+  screen.appendChild(scroll)
+
+  function text(o) {
+    const e = document.createElement('div')
+    e.className = 'w' + (o.align === 'right' ? ' right' : o.align === 'center' ? ' center' : '') + (o.wrap ? ' wrap' : '')
+    Object.assign(e.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', fontSize: (o.size || px(30)) + 'px', color: o.color || C.text })
+    const s = document.createElement('span')
+    s.textContent = o.text
+    e.appendChild(s)
+    content.appendChild(e)
+    return e
+  }
+  function rect(o) {
+    const e = document.createElement('div')
+    e.className = 'r'
+    Object.assign(e.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', background: o.color || C.card, borderRadius: (o.radius != null ? o.radius : px(16)) + 'px' })
+    content.appendChild(e)
+    return e
+  }
+  function badge(x, y, line, h) {
+    const bh = h || px(48)
+    const w = Math.max(bh, px(22) + line.n.length * px(18))
+    rect({ x, y, w, h: bh, radius: px(10), color: line.c || '#3a3a3c' })
+    text({ x, y, w, h: bh, text: line.n, color: line.tc || '#fff', size: Math.round(bh * 0.6), align: 'center' })
+    return w
+  }
+  function button(y, label, onTap) {
+    const w = px(220), h = px(72)
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'btn'
+    b.textContent = label
+    Object.assign(b.style, { left: Math.round((W - w) / 2) + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: h / 2 + 'px', fontSize: px(30) + 'px' })
+    b.addEventListener('click', onTap)
+    content.appendChild(b)
+  }
+  function footer(y) {
+    text({ x: 0, y, w: W, h: px(30), text: 'Data: transitous.org/sources', size: px(18), color: C.dim, align: 'center' })
+    return y + px(30) + BOTTOM_PAD
+  }
+  function status(y, msg, isErr) {
+    const h = isErr ? px(60) : px(32)
+    text({ x: X, y, w: CW, h, text: msg, size: px(22), color: isErr ? C.err : C.dim, align: 'center', wrap: isErr })
+    return y + h + px(10)
+  }
+
+  function home(st, go) {
+    let y = TOP
+    text({ x: X, y, w: CW, h: px(44), text: 'SalinaCheck', size: px(32), color: C.accent, align: 'center' })
+    y += px(52)
+    const section = (label) => { text({ x: X + px(8), y, w: CW, h: px(36), text: label, size: px(24), color: C.dim }); y += px(40) }
+    const rowH = px(84), gap = px(10)
+    section('Zastávky')
+    BOARDS.forEach((b, i) => {
+      const bg = rect({ x: X, y, w: CW, h: rowH })
+      bg.classList.add('tap'); bg.onclick = () => go('stop:' + i)
+      const t = text({ x: X + px(20), y, w: CW - px(40), h: rowH, text: b.name, size: px(30) })
+      t.style.pointerEvents = 'none'
+      y += rowH + gap
+    })
+    y += px(8)
+    section('Trasy')
+    const rh = px(100)
+    ROUTES.forEach((r, i) => {
+      const bg = rect({ x: X, y, w: CW, h: rh })
+      bg.classList.add('tap'); bg.onclick = () => go('route:' + i)
+      text({ x: X + px(20), y: y + px(8), w: CW - px(40), h: px(44), text: r.from, size: px(28) }).style.pointerEvents = 'none'
+      text({ x: X + px(20), y: y + px(50), w: CW - px(40), h: px(42), text: `→ ${r.to}`, size: px(26), color: C.dim }).style.pointerEvents = 'none'
+      y += rh + gap
+    })
+    y += px(8)
+    const msg = st.state === 'loading' ? 'Načítám…' : st.state === 'phone' ? 'Offline: zobrazuji uložený seznam.' : st.state === 'network' ? MSG_NETWORK : ''
+    if (msg) {
+      const err = st.state !== 'loading'
+      text({ x: X, y, w: CW, h: px(64), text: msg, size: px(22), color: err ? C.err : C.dim, align: 'center', wrap: true })
+      y += px(70)
+    }
+    button(y, 'Obnovit', st.refresh)
+    return footer(y + px(72) + px(16))
+  }
+
+  function stop(st, idx) {
+    const b = BOARDS[idx]
+    let y = TOP
+    text({ x: X, y, w: CW, h: px(48), text: b.name, size: px(32), align: 'center' })
+    y += px(48)
+    const err = st.state === 'network' ? MSG_NETWORK : st.state === 'phone' ? MSG_NO_PHONE : ''
+    y = status(y, st.state === 'loading' ? 'Načítám…' : err || `Aktualizováno ${hhmm(BASE)}`, !!err)
+    const rowH = px(96), minW = px(116)
+    const deps = b.deps
+      .map((d, i) => { const dl = st.delays ? DEMO_DELAYS[i] : null; return { ...d, d: dl, t: at(d.m + (dl || 0)).getTime() } })
+      .filter((d) => d.t >= st.now - 30000)
+    if (!deps.length) { text({ x: X, y, w: CW, h: px(60), text: 'V nejbližší době nic nejede.', color: C.dim, align: 'center' }); y += px(70) }
+    deps.forEach((dep) => {
+      rect({ x: X, y, w: CW, h: rowH - px(8) })
+      const bw = badge(X + px(12), y + px(20), dep)
+      const tx = X + px(12) + bw + px(12)
+      const tw = CW - (tx - X) - minW - px(8)
+      text({ x: tx, y: y + px(6), w: tw, h: px(42), text: dep.h, size: px(28) })
+      const parts = [hhmm(at(dep.m))]
+      if (dep.p) parts.push(`nást. ${dep.p}`)
+      text({ x: tx, y: y + px(46), w: tw, h: px(36), text: parts.join(' · '), size: px(22), color: C.dim })
+      const late = dep.d != null && dep.d > 0
+      text({ x: X + CW - minW - px(12), y: y + px(6), w: minW, h: px(42), text: inMinutes(dep.t, st.now), size: px(30), align: 'right', color: late ? C.late : C.text })
+      if (dep.d != null) text({ x: X + CW - minW - px(12), y: y + px(46), w: minW, h: px(36), text: delayText(dep.d), size: px(22), align: 'right', color: late ? C.late : C.ok })
+      y += rowH
+    })
+    y += px(8)
+    button(y, 'Obnovit', st.refresh)
+    return footer(y + px(72) + px(16))
+  }
+
+  function route(st, idx) {
+    const r = ROUTES[idx]
+    let y = TOP
+    text({ x: X, y, w: CW, h: px(40), text: r.from, size: px(28), align: 'center' })
+    y += px(38)
+    text({ x: X, y, w: CW, h: px(40), text: `→ ${r.to}`, size: px(28), align: 'center' })
+    y += px(42)
+    const err = st.state === 'network' ? MSG_NETWORK : st.state === 'phone' ? MSG_NO_PHONE : ''
+    y = status(y, st.state === 'loading' ? 'Hledám…' : err || `Aktualizováno ${hhmm(BASE)}`, !!err)
+    const cardH = px(156)
+    const conns = err ? [] : r.conns
+      .map((c, i) => { const dl = st.delays ? [2, 0, 1][i] : null; return { ...c, d: dl, depT: at(c.dep).getTime(), arrT: at(c.arr).getTime() } })
+      .filter((c) => c.depT >= st.now - 30000)
+    conns.forEach((c) => {
+      rect({ x: X, y, w: CW, h: cardH - px(10) })
+      const ix = X + px(18), iw = CW - px(36)
+      text({ x: ix, y: y + px(8), w: iw, h: px(46), text: `${hhmm(new Date(c.depT))} → ${hhmm(new Date(c.arrT))}`, size: px(34) })
+      const late = c.d != null && c.d > 0
+      text({ x: ix, y: y + px(8), w: iw, h: px(46), text: inMinutes(c.depT + (c.d || 0) * 60000, st.now), size: px(26), align: 'right', color: late ? C.late : C.ok })
+      const info = [duration(c.depT, c.arrT), transfersText(c.tr)]
+      if (c.d != null) info.push(delayText(c.d))
+      text({ x: ix, y: y + px(54), w: iw, h: px(34), text: info.join(' · '), size: px(22), color: C.dim })
+      let bx = ix
+      const by = y + px(94), bh = px(42)
+      c.lines.forEach((line, i) => {
+        bx += badge(bx, by, line, bh) + px(8)
+        if (i < c.lines.length - 1) { text({ x: bx - px(2), y: by, w: px(20), h: bh, text: '›', size: px(26), color: C.dim }); bx += px(20) }
+      })
+      y += cardH
+    })
+    y += px(8)
+    button(y, 'Obnovit', st.refresh)
+    return footer(y + px(72) + px(16))
+  }
+
+  const scale = dev.display / W
+  screen.style.transform = `scale(${scale})`
+  const holder = document.createElement('div')
+  Object.assign(holder.style, { width: W * scale + 'px', height: H * scale + 'px' })
+  holder.appendChild(screen)
+
+  let lastView = null
+  return {
+    node: holder,
+    update(st, go) {
+      content.innerHTML = ''
+      const [view, i] = st.screen.split(':')
+      const h = view === 'home' ? home(st, go) : view === 'stop' ? stop(st, +i) : route(st, +i)
+      content.style.height = h + 'px'
+      if (st.screen !== lastView) { scroll.scrollTop = 0; lastView = st.screen }
+    },
+  }
+}
+
+const $ = (id) => document.getElementById(id)
+const screens = []
+
+function readState() {
+  const elapsed = +$('elapsed').value
+  $('elapsedOut').textContent = `${elapsed} min (${hhmm(at(elapsed))})`
+  return {
+    screen: $('screen').value,
+    state: $('state').value,
+    delays: $('delays').checked,
+    now: at(elapsed).getTime(),
+    refresh: fakeRefresh,
+  }
+}
+
+function render() {
+  const s = readState()
+  screens.forEach((sc) => sc.update(s, go))
+}
+
+function go(screen) {
+  $('screen').value = screen
+  render()
+}
+
+function fakeRefresh() {
+  $('state').value = 'loading'
+  render()
+  setTimeout(() => { $('state').value = 'ok'; render() }, 900)
+}
+
+for (const dev of DEVICES) {
+  const fig = document.createElement('figure')
+  fig.className = 'device'
+  const bezel = document.createElement('div')
+  bezel.className = 'bezel ' + (dev.round ? 'round' : 'square')
+  const sc = buildScreen(dev)
+  bezel.appendChild(sc.node)
+  const cap = document.createElement('figcaption')
+  cap.textContent = dev.name
+  fig.append(bezel, cap)
+  $('stage').appendChild(fig)
+  screens.push(sc)
+}
+
+$('controls').addEventListener('input', render)
+render()
+</script>
+</body>
+</html>
