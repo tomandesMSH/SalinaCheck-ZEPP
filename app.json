@@ -1,0 +1,30 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1093201,
+    "appName": "Zastávka",
+    "appType": "app",
+    "version": { "code": 1, "name": "1.0.0" },
+    "icon": "icon.png",
+    "vender": "zepp",
+    "description": "Brno and South Moravia departures and connections"
+  },
+  "permissions": ["data:os.device.info"],
+  "runtime": {
+    "apiVersion": { "compatible": "3.0.0", "target": "3.0.0", "minVersion": "3.0.0" }
+  },
+  "debug": false,
+  "targets": {
+    "common": {
+      "module": {
+        "page": { "pages": ["page/index", "page/stop", "page/route"] },
+        "app-side": { "path": "app-side/index" },
+        "setting": { "path": "setting/index" }
+      },
+      "platforms": [{ "st": "r" }, { "st": "s" }],
+      "designWidth": 480
+    }
+  },
+  "i18n": { "en-US": { "appName": "Zastávka" }, "cs-CZ": { "appName": "Zastávka" } },
+  "defaultLanguage": "en-US"
+}
