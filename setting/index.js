@@ -1,4 +1,4 @@
-// Settings App, shown in the Zepp phone app (Profile › your watch › App settings › Zastávka).
+// Settings App, shown in the Zepp phone app (Profile › your watch › App settings › SalinaCheck).
 // Everything lives in settingsStorage as JSON strings:
 //   stops         [{ id, name }]
 //   routes        [{ from: { id, name }, to: { id, name } }]
@@ -251,7 +251,7 @@ AppSettingsPage({
 
     return View({ style: { background: '#f7f6f3', minHeight: '100vh', paddingTop: '16px' } }, [
       View({ style: { margin: '0 16px 16px' } }, [
-        Text({ style: { fontSize: '22px', fontWeight: 'bold', color: INK } }, ['Zastávka']),
+        Text({ style: { fontSize: '22px', fontWeight: 'bold', color: INK } }, ['SalinaCheck']),
         p('Departures and connections for Brno and South Moravia on your watch.', { marginTop: '4px' }),
       ]),
       searchCard,

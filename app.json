@@ -2,7 +2,7 @@
   "configVersion": "v3",
   "app": {
     "appId": 1093201,
-    "appName": "Zastávka",
+    "appName": "SalinaCheck",
     "appType": "app",
     "version": { "code": 1, "name": "1.0.0" },
     "icon": "icon.png",
@@ -25,6 +25,6 @@
       "designWidth": 480
     }
   },
-  "i18n": { "en-US": { "appName": "Zastávka" }, "cs-CZ": { "appName": "Zastávka" } },
+  "i18n": { "en-US": { "appName": "SalinaCheck" }, "cs-CZ": { "appName": "SalinaCheck" } },
   "defaultLanguage": "en-US"
 }

@@ -67,7 +67,7 @@ Page(
       bag.clear()
       let y = TOP
 
-      bag.add(text({ x: X, y, w: CW, h: px(44), text: 'Zastávka', text_size: px(32), color: C.accent, align_h: align.CENTER_H }))
+      bag.add(text({ x: X, y, w: CW, h: px(44), text: 'SalinaCheck', text_size: px(32), color: C.accent, align_h: align.CENTER_H }))
       y += px(52)
 
       const favs = this.state.favs || { stops: [], routes: [] }
@@ -112,7 +112,7 @@ Page(
             y,
             w: CW,
             h: px(150),
-            text: 'No favourites yet.\nAdd stops and routes in the Zepp app: your watch › App settings › Zastávka.',
+            text: 'No favourites yet.\nAdd stops and routes in the Zepp app: your watch › App settings › SalinaCheck.',
             text_size: px(24),
             color: C.dim,
             align_h: align.CENTER_H,

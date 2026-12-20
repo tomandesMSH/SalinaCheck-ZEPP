@@ -4,7 +4,7 @@ import { BaseSideService } from '@zeppos/zml/base-side'
 // IDS JMK timetables, Czech trains and other regional feeds. No API key.
 // Policy: https://transitous.org/api/  Attribution: https://transitous.org/sources/
 const DEFAULT_SERVER = 'https://api.transitous.org'
-const USER_AGENT = 'Zastavka-ZeppOS/1.0'
+const USER_AGENT = 'SalinaCheck-ZeppOS/1.0'
 // Search results are biased towards Brno (city centre).
 const BIAS_PLACE = '49.1951,16.6068'
 
@@ -100,7 +100,7 @@ function describe(item) {
 AppSideService(
   BaseSideService({
     onInit() {
-      this.log('Zastávka side service started')
+      this.log('SalinaCheck side service started')
     },
 
     onRequest(req, res) {

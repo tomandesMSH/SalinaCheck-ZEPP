@@ -1,4 +1,4 @@
-# Zastávka
+# SalinaCheck
 
 A Zepp OS mini-app for public transport in **Brno and South Moravia (IDS JMK)**: live departure
 boards for your favourite stops and the next connections for your favourite routes, on your watch.
@@ -75,12 +75,12 @@ npm install
 3. **Real watch:** in the Zepp phone app enable developer mode (Profile › Settings › About, tap the
    Zepp logo 7 times). Then run `zeus preview`, choose your watch and scan the QR code in the Zepp
    app (Profile › Developer mode › Scan).
-4. **Add favourites:** Zepp app › Profile › your watch › App settings › **Zastávka**.
+4. **Add favourites:** Zepp app › Profile › your watch › App settings › **SalinaCheck**.
    - Search a stop (keep the Zepp app open while it searches).
    - **+ Stop** saves it as a favourite stop.
    - **From** on one stop and **To** on another, then **Save route**. **⇄** in the list adds the
      return trip.
-5. Open Zastávka on the watch.
+5. Open SalinaCheck on the watch.
 
 `zeus build` creates the `.zab` package in `dist/`.
 
