@@ -210,8 +210,9 @@ AppSideService(
         if (!legs.length) return
         const first = legs[0]
         const last = legs[legs.length - 1]
-        const dep = ms(first.startTime || it.startTime)
-        const arr = ms(last.endTime || it.endTime)
+        // Whole itinerary (includes a walk to a nearby platform, if any): "leave at" / "arrive at".
+        const dep = ms(it.startTime || first.startTime)
+        const arr = ms(it.endTime || last.endTime)
         if (dep == null || arr == null || dep < now) return
         conns.push({
           dep,
