@@ -19,16 +19,15 @@ export const CW = W - 2 * X
 export const TOP = ROUND ? Math.round(H * 0.14) : px(20)
 export const BOTTOM_PAD = ROUND ? Math.round(H * 0.18) : px(30)
 
+// Minimal: white text on black, thin dividers. Line badges are the only colour;
+// soft red is reserved for delays and errors.
 export const C = {
   bg: 0x000000,
-  card: 0x1c1c1e,
-  cardPress: 0x3a3a3c,
+  press: 0x1c1c1e, // row highlight while pressed
+  line: 0x2c2c2e, // dividers and button outline
   text: 0xffffff,
-  dim: 0x9a9a9f,
-  accent: 0xd40000, // stop-sign red
-  accentPress: 0x9a0000,
+  dim: 0x8e8e93,
   late: 0xff6b5a,
-  ok: 0x4cd964,
   err: 0xff6b5a,
 }
 
@@ -44,37 +43,47 @@ export function text(opts) {
 }
 
 export function rect(opts) {
-  return createWidget(widget.FILL_RECT, { color: C.card, radius: px(16), ...opts })
+  return createWidget(widget.FILL_RECT, { color: C.bg, radius: 0, ...opts })
 }
 
-// Tappable card: background rect + any child widgets, all forwarding taps to onTap.
+// Thin full-width rule under a row.
+export function divider(y) {
+  return rect({ x: X, y, w: CW, h: Math.max(1, px(2)), color: C.line })
+}
+
+// Tappable row: an invisible background that lights up while pressed, plus child widgets.
 export function tappable(bg, children, onTap) {
   const all = [bg, ...children]
   all.forEach((wd) => {
-    wd.addEventListener(event.CLICK_DOWN, () => bg.setProperty(prop.COLOR, C.cardPress))
+    wd.addEventListener(event.CLICK_DOWN, () => bg.setProperty(prop.COLOR, C.press))
     wd.addEventListener(event.CLICK_UP, () => {
-      bg.setProperty(prop.COLOR, C.card)
+      bg.setProperty(prop.COLOR, C.bg)
       onTap()
     })
   })
 }
 
+// Outlined pill button. Returns both widgets so callers can track them.
 export function button(y, label, onTap) {
   const w = px(220)
   const h = px(72)
-  return createWidget(widget.BUTTON, {
-    x: Math.round((W - w) / 2),
-    y,
-    w,
-    h,
-    radius: h / 2,
+  const lw = Math.max(1, px(2))
+  const x = Math.round((W - w) / 2)
+  const outline = createWidget(widget.STROKE_RECT, { x, y, w, h, radius: h / 2, line_width: lw, color: C.line })
+  const btn = createWidget(widget.BUTTON, {
+    x: x + lw,
+    y: y + lw,
+    w: w - 2 * lw,
+    h: h - 2 * lw,
+    radius: h / 2 - lw,
     text: label,
     text_size: px(30),
     color: C.text,
-    normal_color: C.accent,
-    press_color: C.accentPress,
+    normal_color: C.bg,
+    press_color: C.press,
     click_func: onTap,
   })
+  return [outline, btn]
 }
 
 // Line badge in the route's own colours (e.g. Brno tram 1 = red).

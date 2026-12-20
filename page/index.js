@@ -3,7 +3,7 @@ import { BasePage } from '@zeppos/zml/base-page'
 import { setStatusBarVisible, align, text_style } from '@zos/ui'
 import { push } from '@zos/router'
 import { LocalStorage } from '@zos/storage'
-import { X, CW, W, TOP, BOTTOM_PAD, C, px, text, rect, tappable, button, widgetBag, onPullDown, ERR_NO_PHONE } from '../utils/ui'
+import { X, CW, W, TOP, BOTTOM_PAD, C, px, text, rect, divider, tappable, button, widgetBag, onPullDown, ERR_NO_PHONE } from '../utils/ui'
 
 const storage = new LocalStorage()
 const CACHE_KEY = 'favs'
@@ -67,27 +67,29 @@ Page(
       bag.clear()
       let y = TOP
 
-      bag.add(text({ x: X, y, w: CW, h: px(44), text: 'SalinaCheck', text_size: px(32), color: C.accent, align_h: align.CENTER_H }))
+      bag.add(text({ x: X, y, w: CW, h: px(44), text: 'SalinaCheck', text_size: px(30), color: C.dim, align_h: align.CENTER_H }))
       y += px(52)
 
       const favs = this.state.favs || { stops: [], routes: [] }
       const rowH = px(84)
-      const gap = px(10)
+      const gap = 0
 
       const section = (label) => {
-        bag.add(text({ x: X + px(8), y, w: CW, h: px(36), text: label, text_size: px(24), color: C.dim }))
+        bag.add(text({ x: X, y, w: CW, h: px(36), text: label, text_size: px(22), color: C.dim }))
         y += px(40)
+        bag.add(divider(y - px(2)))
       }
 
       if (favs.stops.length) {
         section('Zastávky')
         favs.stops.forEach((s) => {
           const bg = bag.add(rect({ x: X, y, w: CW, h: rowH }))
-          const t = bag.add(text({ x: X + px(20), y, w: CW - px(40), h: rowH, text: s.name || s.id, text_size: px(30) }))
+          const t = bag.add(text({ x: X, y, w: CW, h: rowH, text: s.name || s.id, text_size: px(34) }))
+          bag.add(divider(y + rowH - px(2)))
           tappable(bg, [t], () => push({ url: 'page/stop', params: JSON.stringify({ id: s.id, name: s.name }) }))
           y += rowH + gap
         })
-        y += px(8)
+        y += px(24)
       }
 
       if (favs.routes.length) {
@@ -95,10 +97,9 @@ Page(
         const rh = px(100)
         favs.routes.forEach((r) => {
           const bg = bag.add(rect({ x: X, y, w: CW, h: rh }))
-          const a = bag.add(text({ x: X + px(20), y: y + px(8), w: CW - px(40), h: px(44), text: r.from.name, text_size: px(28) }))
-          const b = bag.add(
-            text({ x: X + px(20), y: y + px(50), w: CW - px(40), h: px(42), text: `→ ${r.to.name}`, text_size: px(26), color: C.dim }),
-          )
+          const a = bag.add(text({ x: X, y: y + px(8), w: CW, h: px(44), text: r.from.name, text_size: px(32) }))
+          const b = bag.add(text({ x: X, y: y + px(50), w: CW, h: px(42), text: `> ${r.to.name}`, text_size: px(26), color: C.dim }))
+          bag.add(divider(y + rh - px(2)))
           tappable(bg, [a, b], () => push({ url: 'page/route', params: JSON.stringify(r) }))
           y += rh + gap
         })
@@ -139,7 +140,8 @@ Page(
         y += px(70)
       }
 
-      bag.add(button(y, 'Obnovit', () => this.refresh()))
+      y += px(16)
+      bag.add(...button(y, 'Obnovit', () => this.refresh()))
       y += px(72) + px(16)
       bag.add(
         text({

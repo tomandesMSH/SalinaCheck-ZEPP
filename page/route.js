@@ -11,6 +11,7 @@ import {
   px,
   text,
   rect,
+  divider,
   badge,
   button,
   widgetBag,
@@ -98,7 +99,7 @@ Page(
       bag.add(text({ x: X, y, w: CW, h: px(40), text: (r.from && r.from.name) || '', text_size: px(28), align_h: align.CENTER_H }))
       y += px(38)
       bag.add(
-        text({ x: X, y, w: CW, h: px(40), text: `→ ${(r.to && r.to.name) || ''}`, text_size: px(28), align_h: align.CENTER_H }),
+        text({ x: X, y, w: CW, h: px(40), text: `> ${(r.to && r.to.name) || ''}`, text_size: px(28), align_h: align.CENTER_H }),
       )
       y += px(42)
 
@@ -124,12 +125,11 @@ Page(
       const conns = d && !err ? d.conns.filter((c) => c.dep >= Date.now() - 30000) : []
       const cardH = px(156)
       conns.forEach((c) => {
-        bag.add(rect({ x: X, y, w: CW, h: cardH - px(10) }))
-        const ix = X + px(18)
-        const iw = CW - px(36)
+        const ix = X
+        const iw = CW
 
-        // Line 1: 14:05 → 14:34            in 3 min
-        bag.add(text({ x: ix, y: y + px(8), w: iw, h: px(46), text: `${hhmm(c.dep)} → ${hhmm(c.arr)}`, text_size: px(34) }))
+        // Line 1: 14:05 > 14:34            in 3 min
+        bag.add(text({ x: ix, y: y + px(8), w: iw, h: px(46), text: `${hhmm(c.dep)} > ${hhmm(c.arr)}`, text_size: px(34) }))
         const late = c.d != null && c.d > 0
         const inW = bag.add(
           text({
@@ -140,7 +140,7 @@ Page(
             text: inMinutes(c.dep),
             text_size: px(26),
             align_h: align.RIGHT,
-            color: late ? C.late : C.ok,
+            color: late ? C.late : C.text,
           }),
         )
         this.live.push({ w: inW, t: c.dep })
@@ -170,11 +170,12 @@ Page(
             bx += px(20)
           }
         })
+        bag.add(divider(y + cardH - px(12)))
         y += cardH
       })
 
-      y += px(8)
-      bag.add(button(y, 'Obnovit', () => this.refresh()))
+      y += px(16)
+      bag.add(...button(y, 'Obnovit', () => this.refresh()))
       y += px(72) + px(16)
       bag.add(text({ x: 0, y, w: W, h: px(30), text: 'Data: transitous.org/sources', text_size: px(18), color: C.dim, align_h: align.CENTER_H }))
       y += px(30) + BOTTOM_PAD

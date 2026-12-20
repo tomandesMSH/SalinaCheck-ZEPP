@@ -11,6 +11,7 @@ import {
   px,
   text,
   rect,
+  divider,
   badge,
   button,
   widgetBag,
@@ -111,7 +112,7 @@ Page(
           text_style: this.state.error ? text_style.WRAP : text_style.ELLIPSIS,
         }),
       )
-      y += (this.state.error ? px(60) : px(32)) + px(10)
+      y += (this.state.error ? px(60) : px(32)) + px(6)
 
       // Drop departures that have already left since the last fetch.
       const deps = d ? d.deps.filter((x) => x.t >= Date.now() - 30000) : []
@@ -123,11 +124,10 @@ Page(
       const rowH = px(96)
       const minW = px(116)
       deps.forEach((dep) => {
-        bag.add(rect({ x: X, y, w: CW, h: rowH - px(8) }))
-        const b = badge(X + px(12), y + px(20), dep)
+        const b = badge(X, y + px(22), dep)
         bag.add(...b.widgets)
 
-        const tx = X + px(12) + b.w + px(12)
+        const tx = X + b.w + px(14)
         const tw = CW - (tx - X) - minW - px(8)
         bag.add(text({ x: tx, y: y + px(6), w: tw, h: px(42), text: dep.h, text_size: px(28) }))
 
@@ -139,7 +139,7 @@ Page(
         const late = dep.d != null && dep.d > 0
         const minLabel = bag.add(
           text({
-            x: X + CW - minW - px(12),
+            x: X + CW - minW,
             y: y + px(6),
             w: minW,
             h: px(42),
@@ -153,22 +153,23 @@ Page(
         if (dep.d != null) {
           bag.add(
             text({
-              x: X + CW - minW - px(12),
+              x: X + CW - minW,
               y: y + px(46),
               w: minW,
               h: px(36),
               text: delayText(dep.d),
               text_size: px(22),
               align_h: align.RIGHT,
-              color: late ? C.late : C.ok,
+              color: late ? C.late : C.dim,
             }),
           )
         }
+        bag.add(divider(y + rowH - px(2)))
         y += rowH
       })
 
-      y += px(8)
-      bag.add(button(y, 'Obnovit', () => this.refresh()))
+      y += px(24)
+      bag.add(...button(y, 'Obnovit', () => this.refresh()))
       y += px(72) + px(16)
       bag.add(text({ x: 0, y, w: W, h: px(30), text: 'Data: transitous.org/sources', text_size: px(18), color: C.dim, align_h: align.CENTER_H }))
       y += px(30) + BOTTOM_PAD

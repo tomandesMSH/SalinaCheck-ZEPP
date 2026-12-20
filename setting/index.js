@@ -206,7 +206,7 @@ AppSettingsPage({
               row(
                 [
                   Text({ style: { fontSize: '15px', color: INK } }, [r.from.name]),
-                  p(`→ ${r.to.name}`, { fontSize: '14px' }),
+                  p(`> ${r.to.name}`, { fontSize: '14px' }),
                 ],
                 [
                   btn('⇄', () => {

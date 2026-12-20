@@ -64,9 +64,9 @@
   .w.wrap { white-space: normal; line-height: 1.2; }
   .r { position: absolute; }
   .tap { cursor: pointer; }
-  .tap:active { background: #3a3a3c !important; }
-  .btn { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; background: #d40000; cursor: pointer; user-select: none; border: 0; font-family: inherit; }
-  .btn:active { background: #9a0000; }
+  .tap:active { background: #1c1c1e !important; }
+  .btn { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; background: #000; cursor: pointer; user-select: none; border: 2px solid #2c2c2e; font-family: inherit; }
+  .btn:active { background: #1c1c1e; }
 
   .controls { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
   .controls h3 { margin: 0 0 4px; font-size: 15px; }
@@ -123,8 +123,8 @@
           <option value="home">Domů: oblíbené</option>
           <option value="stop:0">Odjezdy: Hlavní nádraží</option>
           <option value="stop:1">Odjezdy: Česká</option>
-          <option value="route:0">Spojení: Česká → Hlavní nádraží</option>
-          <option value="route:1">Spojení: Mendlovo nám. → Královo Pole</option>
+          <option value="route:0">Spojení: Česká > Hlavní nádraží</option>
+          <option value="route:1">Spojení: Mendlovo nám. > Královo Pole</option>
         </select>
       </div>
       <div class="field">
@@ -201,7 +201,8 @@ const DEVICES = [
   { name: 'Kulaté · 480×480', W: 480, H: 480, round: true, display: 250 },
 ]
 
-const C = { card: '#1c1c1e', text: '#ffffff', dim: '#9a9a9f', accent: '#d40000', late: '#ff6b5a', ok: '#4cd964', err: '#ff6b5a' }
+// Minimal: white on black, thin dividers; line badges are the only colour, soft red for delays/errors.
+const C = { bg: '#000000', line: '#2c2c2e', text: '#ffffff', dim: '#8e8e93', late: '#ff6b5a', err: '#ff6b5a' }
 const BASE = new Date(2026, 11, 21, 7, 30) // pondělí 7:30
 
 // Real IDS JMK timetable (Transitous, Monday ~7:30). m = minutes after BASE.
@@ -291,10 +292,11 @@ function buildScreen(dev) {
   function rect(o) {
     const e = document.createElement('div')
     e.className = 'r'
-    Object.assign(e.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', background: o.color || C.card, borderRadius: (o.radius != null ? o.radius : px(16)) + 'px' })
+    Object.assign(e.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', background: o.color || C.bg, borderRadius: (o.radius || 0) + 'px' })
     content.appendChild(e)
     return e
   }
+  const divider = (y) => rect({ x: X, y, w: CW, h: Math.max(1, px(2)), color: C.line })
   function badge(x, y, line, h) {
     const bh = h || px(48)
     const w = Math.max(bh, px(22) + line.n.length * px(18))
@@ -308,7 +310,7 @@ function buildScreen(dev) {
     b.type = 'button'
     b.className = 'btn'
     b.textContent = label
-    Object.assign(b.style, { left: Math.round((W - w) / 2) + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: h / 2 + 'px', fontSize: px(30) + 'px' })
+    Object.assign(b.style, { left: Math.round((W - w) / 2) + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: h / 2 + 'px', fontSize: px(30) + 'px', borderWidth: Math.max(1, px(2)) + 'px' })
     b.addEventListener('click', onTap)
     content.appendChild(b)
   }
@@ -324,26 +326,28 @@ function buildScreen(dev) {
 
   function home(st, go) {
     let y = TOP
-    text({ x: X, y, w: CW, h: px(44), text: 'SalinaCheck', size: px(32), color: C.accent, align: 'center' })
+    text({ x: X, y, w: CW, h: px(44), text: 'SalinaCheck', size: px(30), color: C.dim, align: 'center' })
     y += px(52)
-    const section = (label) => { text({ x: X + px(8), y, w: CW, h: px(36), text: label, size: px(24), color: C.dim }); y += px(40) }
-    const rowH = px(84), gap = px(10)
+    const section = (label) => { text({ x: X, y, w: CW, h: px(36), text: label, size: px(22), color: C.dim }); y += px(40); divider(y - px(2)) }
+    const rowH = px(84), gap = 0
     section('Zastávky')
     BOARDS.forEach((b, i) => {
       const bg = rect({ x: X, y, w: CW, h: rowH })
       bg.classList.add('tap'); bg.onclick = () => go('stop:' + i)
-      const t = text({ x: X + px(20), y, w: CW - px(40), h: rowH, text: b.name, size: px(30) })
+      const t = text({ x: X, y, w: CW, h: rowH, text: b.name, size: px(34) })
       t.style.pointerEvents = 'none'
+      divider(y + rowH - px(2))
       y += rowH + gap
     })
-    y += px(8)
+    y += px(24)
     section('Trasy')
     const rh = px(100)
     ROUTES.forEach((r, i) => {
       const bg = rect({ x: X, y, w: CW, h: rh })
       bg.classList.add('tap'); bg.onclick = () => go('route:' + i)
-      text({ x: X + px(20), y: y + px(8), w: CW - px(40), h: px(44), text: r.from, size: px(28) }).style.pointerEvents = 'none'
-      text({ x: X + px(20), y: y + px(50), w: CW - px(40), h: px(42), text: `→ ${r.to}`, size: px(26), color: C.dim }).style.pointerEvents = 'none'
+      text({ x: X, y: y + px(8), w: CW, h: px(44), text: r.from, size: px(32) }).style.pointerEvents = 'none'
+      text({ x: X, y: y + px(50), w: CW, h: px(42), text: `> ${r.to}`, size: px(26), color: C.dim }).style.pointerEvents = 'none'
+      divider(y + rh - px(2))
       y += rh + gap
     })
     y += px(8)
@@ -353,6 +357,7 @@ function buildScreen(dev) {
       text({ x: X, y, w: CW, h: px(64), text: msg, size: px(22), color: err ? C.err : C.dim, align: 'center', wrap: true })
       y += px(70)
     }
+    y += px(16)
     button(y, 'Obnovit', st.refresh)
     return footer(y + px(72) + px(16))
   }
@@ -363,27 +368,27 @@ function buildScreen(dev) {
     text({ x: X, y, w: CW, h: px(48), text: b.name, size: px(32), align: 'center' })
     y += px(48)
     const err = st.state === 'network' ? MSG_NETWORK : st.state === 'phone' ? MSG_NO_PHONE : ''
-    y = status(y, st.state === 'loading' ? 'Načítám…' : err || `Aktualizováno ${hhmm(BASE)}`, !!err)
+    y = status(y, st.state === 'loading' ? 'Načítám…' : err || `Aktualizováno ${hhmm(BASE)}`, !!err) - px(4)
     const rowH = px(96), minW = px(116)
     const deps = b.deps
       .map((d, i) => { const dl = st.delays ? DEMO_DELAYS[i] : null; return { ...d, d: dl, t: at(d.m + (dl || 0)).getTime() } })
       .filter((d) => d.t >= st.now - 30000)
     if (!deps.length) { text({ x: X, y, w: CW, h: px(60), text: 'V nejbližší době nic nejede.', color: C.dim, align: 'center' }); y += px(70) }
     deps.forEach((dep) => {
-      rect({ x: X, y, w: CW, h: rowH - px(8) })
-      const bw = badge(X + px(12), y + px(20), dep)
-      const tx = X + px(12) + bw + px(12)
+      const bw = badge(X, y + px(22), dep)
+      const tx = X + bw + px(14)
       const tw = CW - (tx - X) - minW - px(8)
       text({ x: tx, y: y + px(6), w: tw, h: px(42), text: dep.h, size: px(28) })
       const parts = [hhmm(at(dep.m))]
       if (dep.p) parts.push(`nást. ${dep.p}`)
       text({ x: tx, y: y + px(46), w: tw, h: px(36), text: parts.join(' · '), size: px(22), color: C.dim })
       const late = dep.d != null && dep.d > 0
-      text({ x: X + CW - minW - px(12), y: y + px(6), w: minW, h: px(42), text: inMinutes(dep.t, st.now), size: px(30), align: 'right', color: late ? C.late : C.text })
-      if (dep.d != null) text({ x: X + CW - minW - px(12), y: y + px(46), w: minW, h: px(36), text: delayText(dep.d), size: px(22), align: 'right', color: late ? C.late : C.ok })
+      text({ x: X + CW - minW, y: y + px(6), w: minW, h: px(42), text: inMinutes(dep.t, st.now), size: px(30), align: 'right', color: late ? C.late : C.text })
+      if (dep.d != null) text({ x: X + CW - minW, y: y + px(46), w: minW, h: px(36), text: delayText(dep.d), size: px(22), align: 'right', color: late ? C.late : C.dim })
+      divider(y + rowH - px(2))
       y += rowH
     })
-    y += px(8)
+    y += px(24)
     button(y, 'Obnovit', st.refresh)
     return footer(y + px(72) + px(16))
   }
@@ -393,7 +398,7 @@ function buildScreen(dev) {
     let y = TOP
     text({ x: X, y, w: CW, h: px(40), text: r.from, size: px(28), align: 'center' })
     y += px(38)
-    text({ x: X, y, w: CW, h: px(40), text: `→ ${r.to}`, size: px(28), align: 'center' })
+    text({ x: X, y, w: CW, h: px(40), text: `> ${r.to}`, size: px(28), align: 'center' })
     y += px(42)
     const err = st.state === 'network' ? MSG_NETWORK : st.state === 'phone' ? MSG_NO_PHONE : ''
     y = status(y, st.state === 'loading' ? 'Hledám…' : err || `Aktualizováno ${hhmm(BASE)}`, !!err)
@@ -402,11 +407,10 @@ function buildScreen(dev) {
       .map((c, i) => { const dl = st.delays ? [2, 0, 1][i] : null; return { ...c, d: dl, depT: at(c.dep).getTime(), arrT: at(c.arr).getTime() } })
       .filter((c) => c.depT >= st.now - 30000)
     conns.forEach((c) => {
-      rect({ x: X, y, w: CW, h: cardH - px(10) })
-      const ix = X + px(18), iw = CW - px(36)
-      text({ x: ix, y: y + px(8), w: iw, h: px(46), text: `${hhmm(new Date(c.depT))} → ${hhmm(new Date(c.arrT))}`, size: px(34) })
+      const ix = X, iw = CW
+      text({ x: ix, y: y + px(8), w: iw, h: px(46), text: `${hhmm(new Date(c.depT))} > ${hhmm(new Date(c.arrT))}`, size: px(34) })
       const late = c.d != null && c.d > 0
-      text({ x: ix, y: y + px(8), w: iw, h: px(46), text: inMinutes(c.depT + (c.d || 0) * 60000, st.now), size: px(26), align: 'right', color: late ? C.late : C.ok })
+      text({ x: ix, y: y + px(8), w: iw, h: px(46), text: inMinutes(c.depT + (c.d || 0) * 60000, st.now), size: px(26), align: 'right', color: late ? C.late : C.text })
       const info = [duration(c.depT, c.arrT), transfersText(c.tr)]
       if (c.d != null) info.push(delayText(c.d))
       text({ x: ix, y: y + px(54), w: iw, h: px(34), text: info.join(' · '), size: px(22), color: C.dim })
@@ -416,9 +420,10 @@ function buildScreen(dev) {
         bx += badge(bx, by, line, bh) + px(8)
         if (i < c.lines.length - 1) { text({ x: bx - px(2), y: by, w: px(20), h: bh, text: '›', size: px(26), color: C.dim }); bx += px(20) }
       })
+      divider(y + cardH - px(12))
       y += cardH
     })
-    y += px(8)
+    y += px(16)
     button(y, 'Obnovit', st.refresh)
     return footer(y + px(72) + px(16))
   }
