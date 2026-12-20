@@ -14,6 +14,28 @@ setting/index.js    Settings App (in the Zepp phone app): stop search, favourite
 app.json            Manifest: round ("r") and square ("s") screens, API 3.0+
 ```
 
+## Data source
+
+[Transitous](https://transitous.org) is a free, community-run route planner (MOTIS 2). It already
+loads the IDS JMK timetables (from KORDIS JMK / DPMB), Czech trains and other regional feeds, so
+one API gives both departure boards and real journey planning with transfers. **No API key is
+needed.**
+
+- Departures: `GET /api/v5/stoptimes?stopId=…&n=24`
+- Connections: `GET /api/v5/plan?fromPlace=…&toPlace=…&numItineraries=4`
+- Stop search: `GET /api/v1/geocode?type=STOP&text=…` (biased towards Brno)
+
+**Delays:** KORDIS publishes no public live feed (its live data goes to Google only, and the IDS
+JMK map API needs auth), so Brno times are **scheduled**. The app shows a delay ("+2 min") only
+where the feed reports live data, for example Prague PID or trains. If a Brno live feed reaches
+Transitous later, delays appear automatically.
+
+**Terms:** Transitous is meant for free and open-source, non-commercial apps, on a best-effort
+basis. Apps must link to <https://transitous.org/sources/> (each screen shows "Data:
+transitous.org/sources"). The app only calls the API when you open a screen, tap Refresh or pull
+down, and every 3 minutes while a board stays open. If you plan heavier use, ask in the Transitous
+Matrix channel or run your own MOTIS server and set it under **Data source** in the settings.
+
 ## How it works
 
 1. In the **Settings App** you search for stops. The Settings App has no network access, so it
