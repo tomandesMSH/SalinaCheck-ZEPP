@@ -27,7 +27,7 @@ needed.**
 
 **Delays:** KORDIS publishes no public live feed (its live data goes to Google only, and the IDS
 JMK map API needs auth), so Brno times are **scheduled**. The app shows a delay ("+2 min") only
-where the feed reports live data, for example Prague PID or trains. If a Brno live feed reaches
+where the feed reports live data (Prague PID has it today). If a Brno live feed reaches
 Transitous later, delays appear automatically.
 
 **Terms:** Transitous is meant for free and open-source, non-commercial apps, on a best-effort
