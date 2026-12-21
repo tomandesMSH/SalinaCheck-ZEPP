@@ -228,7 +228,7 @@ AppSettingsPage({
     const serverCard = card([
       h('Zdroj dat'),
       p(
-        'Jízdní řády pocházejí z Transitous (transitous.org), bezplatného komunitního vyhledávače spojení, který obsahuje IDS JMK, české vlaky i další regiony. API klíč není potřeba. Brno zatím nezveřejňuje živá data, proto jsou časy podle jízdního řádu; zpoždění se zobrazí tam, kde živá data existují.',
+        'Jízdní řády pocházejí z Transitous (transitous.org), bezplatného komunitního vyhledávače spojení, který obsahuje IDS JMK, české vlaky i další regiony. API klíč není potřeba. Zpoždění pro Brno zatím není k dispozici, proto jsou časy podle jízdního řádu; zobrazí se tam, kde ho Transitous má.',
         { marginTop: '4px' },
       ),
       p(`Server: ${server || 'https://api.transitous.org (výchozí)'}`, { marginTop: '8px', fontFamily: 'monospace', fontSize: '12px', color: INK }),

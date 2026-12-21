@@ -27,10 +27,11 @@ umí odjezdové tabule i skutečné vyhledávání spojení s přestupy. **API k
 - Spojení: `GET /api/v5/plan?fromPlace=…&toPlace=…&numItineraries=4`
 - Hledání zastávek: `GET /api/v1/geocode?type=STOP&text=…` (se zvýhodněním Brna)
 
-**Zpoždění:** KORDIS nezveřejňuje žádná živá data (posílá je jen Googlu a API mapy IDS JMK
-vyžaduje přihlášení), proto jsou časy v Brně **podle jízdního řádu**. Zpoždění („+2 min“)
-aplikace ukáže jen tam, kde zdroj živá data má (dnes třeba pražská PID). Pokud se brněnská živá
-data později dostanou do Transitous, zpoždění se objeví automaticky.
+**Zpoždění:** časy v Brně jsou zatím **podle jízdního řádu**. KORDIS sice zveřejňuje otevřený feed
+[GTFS Realtime](https://kordis-jmk.cz/gtfs/gtfsReal.dat) (CC BY 4.0), ale jsou v něm jen polohy
+vozidel a upozornění, ne zpoždění (TripUpdates). Zpoždění („+2 min“) aplikace ukáže jen tam, kde ho
+Transitous má (dnes třeba pražská PID). Jakmile ho Transitous bude mít i pro Brno, objeví se
+automaticky.
 
 **Podmínky:** Transitous je určený pro bezplatné, open-source a nekomerční aplikace a funguje
 na principu „best effort“. Aplikace musí odkazovat na <https://transitous.org/sources/> (každá
